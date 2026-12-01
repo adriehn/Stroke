@@ -91,3 +91,28 @@ export async function eliminarLibroUsuario(userId, registroId) {
     );
     return rowCount > 0;
 }
+export async function enriquecerConBiblioteca(userId, libros) {
+    if (!userId || libros.length === 0) {
+        return libros.map(l => ({ ...l, registro_usuario: null }));
+    }
+
+    const ids = libros.map(l => l.google_book_id);
+    const { rows } = await pool.query(
+        `SELECT id, google_book_id, estado, puntaje
+     FROM libros_usuario
+     WHERE usuario_id = $1 AND google_book_id = ANY($2::text[])`,
+        [userId, ids]
+    );
+
+    const mapa = new Map(
+        rows.map(r => [
+            r.google_book_id,
+            { id: r.id, estado: r.estado, puntaje: r.puntaje }
+        ])
+    );
+
+    return libros.map(l => ({
+        ...l,
+        registro_usuario: mapa.get(l.google_book_id) ?? null
+    }));
+}
