@@ -1,0 +1,84 @@
+import { pool } from '../config/db.js';
+
+export async function listarBiblioteca(userId, estado) {
+  const filtros = ['lu.usuario_id = $1'];
+  const valores = [userId];
+
+  if (estado) {
+    valores.push(estado);
+    filtros.push(`lu.estado = $${valores.length}`);
+  }
+
+  const { rows } = await pool.query(
+    `SELECT lu.id, lu.google_book_id, lu.estado, lu.puntaje, lu.resena,
+            lu.es_publica, lu.fecha_fin, lu.creado_en, lu.actualizado_en,
+            l.titulo, l.autores, l.url_portada, l.cantidad_paginas, l.categorias
+     FROM libros_usuario lu
+     JOIN libros l ON l.google_book_id = lu.google_book_id
+     WHERE ${filtros.join(' AND ')}
+     ORDER BY lu.actualizado_en DESC`,
+    valores
+  );
+
+  return rows;
+}
+
+export async function agregarABiblioteca(userId, data) {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+
+    await client.query(
+      `INSERT INTO libros (google_book_id, titulo, autores, url_portada, cantidad_paginas, categorias)
+       VALUES ($1, $2, $3, $4, $5, $6)
+       ON CONFLICT (google_book_id) DO NOTHING`,
+      [data.google_book_id, data.titulo, data.autores, data.url_portada ?? null, data.cantidad_paginas ?? null, data.categorias]
+    );
+
+    const { rows } = await client.query(
+      `INSERT INTO libros_usuario (usuario_id, google_book_id, estado, puntaje, resena, es_publica, fecha_fin)
+       VALUES ($1, $2, $3, $4, $5, $6, $7)
+       RETURNING *`,
+      [userId, data.google_book_id, data.estado, data.puntaje ?? null, data.resena ?? null, data.es_publica, data.fecha_fin ?? null]
+    );
+
+    await client.query('COMMIT');
+    return { ...rows[0], titulo: data.titulo, autores: data.autores, url_portada: data.url_portada ?? null };
+  } catch (err) {
+    await client.query('ROLLBACK');
+    throw err;
+  } finally {
+    client.release();
+  }
+}
+
+export async function editarLibroUsuario(userId, registroId, cambios) {
+  const campos = [];
+  const valores = [registroId, userId];
+
+  for (const [key, value] of Object.entries(cambios)) {
+    if (value !== undefined) {
+      valores.push(value);
+      campos.push(`${key} = $${valores.length}`);
+    }
+  }
+
+  if (campos.length === 0) return null;
+
+  const { rows } = await pool.query(
+    `UPDATE libros_usuario
+     SET ${campos.join(', ')}, actualizado_en = NOW()
+     WHERE id = $1 AND usuario_id = $2
+     RETURNING *`,
+    valores
+  );
+  return rows[0] ?? null;
+}
+
+export async function eliminarLibroUsuario(userId, registroId) {
+  const { rowCount } = await pool.query(
+    'DELETE FROM libros_usuario WHERE id = $1 AND usuario_id = $2',
+    [registroId, userId]
+  );
+  return rowCount > 0;
+}
