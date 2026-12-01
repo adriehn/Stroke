@@ -1,0 +1,21 @@
+# Dependencias
+node_modules/
+
+# Variables de entorno (nunca subir credenciales de Neon ni API Keys)
+.env
+.env.*
+!.env.example
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# Build, tests y deploy
+dist/
+coverage/
+.vercel
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
