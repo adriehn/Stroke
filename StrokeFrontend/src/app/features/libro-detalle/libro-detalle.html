@@ -1,0 +1,154 @@
+<section class="mx-auto max-w-4xl px-4 pt-6 pb-24 sm:px-6 md:pb-16">
+  <a routerLink="/biblioteca"
+    class="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-main)]">
+    ← Volver a Mi Biblioteca
+  </a>
+
+  @if (cargando()) {
+  <div class="mt-6 h-48 animate-pulse rounded-2xl border border-[var(--border)] bg-[var(--bg-card)]"></div>
+  } @else if (libro(); as item) {
+  <!-- Cabecera del libro -->
+  <div
+    class="mt-4 flex flex-col gap-5 rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] p-5 sm:flex-row sm:p-6">
+    <div class="h-40 w-28 shrink-0 self-center overflow-hidden rounded-xl shadow sm:self-start">
+      <app-book-cover [titulo]="item.titulo" [autores]="item.autores" [urlPortada]="item.url_portada" />
+    </div>
+
+    <div class="min-w-0 flex-1">
+      <h1 class="font-serif text-2xl font-semibold text-[var(--text-main)] sm:text-3xl">
+        {{ item.titulo }}
+      </h1>
+      <p class="mt-1 text-sm text-[var(--text-muted)]">{{ item.autores.join(', ') }}</p>
+
+      <div class="mt-3 flex flex-wrap gap-2 text-xs text-[var(--text-muted)]">
+        @if (item.cantidad_paginas) {
+        <span class="rounded-lg border border-[var(--border)] px-2.5 py-1">{{ item.cantidad_paginas }} páginas</span>
+        }
+        @for (cat of item.categorias; track cat) {
+        <span class="rounded-lg border border-[var(--border)] px-2.5 py-1">{{ cat }}</span>
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- Pestañas principales: Resumen vs Notas por capítulo -->
+  <div class="mt-6 flex border-b border-[var(--border)]">
+    <button type="button" (click)="tabActiva.set('resumen')"
+      class="cursor-pointer border-b-2 px-5 py-3 text-sm font-medium transition"
+      [class.border-[var(--accent)]]="tabActiva() === 'resumen'"
+      [class.text-[var(--accent)]]="tabActiva() === 'resumen'" [class.border-transparent]="tabActiva() !== 'resumen'"
+      [class.text-[var(--text-muted)]]="tabActiva() !== 'resumen'">
+      Resumen y Reseña
+    </button>
+
+    <button type="button" (click)="tabActiva.set('notas')"
+      class="cursor-pointer border-b-2 px-5 py-3 text-sm font-medium transition"
+      [class.border-[var(--accent)]]="tabActiva() === 'notas'" [class.text-[var(--accent)]]="tabActiva() === 'notas'"
+      [class.border-transparent]="tabActiva() !== 'notas'" [class.text-[var(--text-muted)]]="tabActiva() !== 'notas'">
+      Notas por capítulo
+    </button>
+  </div>
+
+  @if (tabActiva() === 'resumen') {
+  <div class="mt-6 space-y-6 rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] p-5 sm:p-6">
+    <div>
+      <span class="block text-xs font-medium text-[var(--text-muted)]">Estado de lectura</span>
+      <div class="mt-2 grid grid-cols-3 gap-2">
+        <button type="button" (click)="cambiarEstado('quiero_leer')"
+          class="cursor-pointer rounded-xl border py-2.5 text-xs font-medium transition sm:text-sm"
+          [class.border-[var(--accent)]]="estado() === 'quiero_leer'"
+          [class.bg-[var(--accent)]]="estado() === 'quiero_leer'" [class.text-white]="estado() === 'quiero_leer'"
+          [class.border-[var(--border)]]="estado() !== 'quiero_leer'"
+          [class.text-[var(--text-main)]]="estado() !== 'quiero_leer'">
+          Quiero leer
+        </button>
+        <button type="button" (click)="cambiarEstado('leyendo')"
+          class="cursor-pointer rounded-xl border py-2.5 text-xs font-medium transition sm:text-sm"
+          [class.border-[var(--accent)]]="estado() === 'leyendo'" [class.bg-[var(--accent)]]="estado() === 'leyendo'"
+          [class.text-white]="estado() === 'leyendo'" [class.border-[var(--border)]]="estado() !== 'leyendo'"
+          [class.text-[var(--text-main)]]="estado() !== 'leyendo'">
+          Leyendo
+        </button>
+        <button type="button" (click)="cambiarEstado('leido')"
+          class="cursor-pointer rounded-xl border py-2.5 text-xs font-medium transition sm:text-sm"
+          [class.border-[var(--accent)]]="estado() === 'leido'" [class.bg-[var(--accent)]]="estado() === 'leido'"
+          [class.text-white]="estado() === 'leido'" [class.border-[var(--border)]]="estado() !== 'leido'"
+          [class.text-[var(--text-main)]]="estado() !== 'leido'">
+          Leído
+        </button>
+      </div>
+    </div>
+
+    @if (estado() !== 'quiero_leer') {
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div>
+        <label for="detalle-inicio" class="block text-xs font-medium text-[var(--text-muted)]">
+          Fecha de inicio
+        </label>
+        <input id="detalle-inicio" type="date" [value]="fechaInicio()" (input)="onFechaInicio($event)"
+          class="mt-1 w-full rounded-xl border border-[var(--border)] bg-[var(--bg-app)] px-3 py-2 text-sm text-[var(--text-main)]" />
+      </div>
+
+      @if (estado() === 'leido') {
+      <div>
+        <label for="detalle-fin" class="block text-xs font-medium text-[var(--text-muted)]">
+          Fecha de finalización
+        </label>
+        <input id="detalle-fin" type="date" [value]="fechaFin()" (input)="onFechaFin($event)"
+          class="mt-1 w-full rounded-xl border border-[var(--border)] bg-[var(--bg-app)] px-3 py-2 text-sm text-[var(--text-main)]" />
+      </div>
+      }
+    </div>
+    }
+
+    @if (estado() === 'leido') {
+    <div>
+      <span class="mb-1.5 block text-xs font-medium text-[var(--text-muted)]">Puntaje</span>
+      <app-star-rating-slider [(puntaje)]="puntaje" />
+    </div>
+
+    <div>
+      <label for="detalle-resena" class="block text-xs font-medium text-[var(--text-muted)]">
+        Reseña general
+      </label>
+      <textarea id="detalle-resena" rows="5" [value]="resena()" (input)="onResena($event)"
+        placeholder="Tus impresiones generales del libro..."
+        class="mt-1 w-full rounded-xl border border-[var(--border)] bg-[var(--bg-app)] px-3 py-2.5 text-sm text-[var(--text-main)] placeholder:text-[var(--text-muted)]/60"></textarea>
+    </div>
+    }
+
+    @if (mensaje()) {
+    <p class="text-xs font-medium text-[var(--accent)]">{{ mensaje() }}</p>
+    }
+
+    <div class="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-4">
+      @if (!confirmarEliminar()) {
+      <button type="button" (click)="confirmarEliminar.set(true)"
+        class="cursor-pointer text-xs text-[var(--text-muted)] underline hover:text-red-500">
+        Quitar de mi biblioteca
+      </button>
+      } @else {
+      <div class="flex items-center gap-2 text-xs">
+        <span class="text-red-500">¿Eliminar libro y sus notas?</span>
+        <button type="button" (click)="eliminarLibro()" class="cursor-pointer font-semibold text-red-500 underline">
+          Sí, eliminar
+        </button>
+        <button type="button" (click)="confirmarEliminar.set(false)" class="cursor-pointer text-[var(--text-muted)]">
+          Cancelar
+        </button>
+      </div>
+      }
+
+      <button type="button" [disabled]="guardando()" (click)="guardarCambios()"
+        class="cursor-pointer rounded-xl bg-[var(--accent)] px-5 py-2.5 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-50">
+        {{ guardando() ? 'Guardando...' : 'Guardar cambios' }}
+      </button>
+    </div>
+  </div>
+  } @else {
+  <div class="mt-6">
+    <app-notas-capitulo [libroUsuarioId]="item.id" />
+  </div>
+  }
+  }
+</section>

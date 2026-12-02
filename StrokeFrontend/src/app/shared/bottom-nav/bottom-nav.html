@@ -1,0 +1,46 @@
+<nav
+  aria-label="Navegación móvil"
+  class="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--border)] bg-[var(--bg-card)]/95 backdrop-blur-md transition-transform duration-300 md:hidden"
+  [class.translate-y-full]="oculto()"
+  [class.translate-y-0]="!oculto()"
+>
+  <div class="mx-auto grid h-16 max-w-md grid-cols-3">
+    <a
+      routerLink="/"
+      routerLinkActive="text-[var(--accent)]"
+      [routerLinkActiveOptions]="{ exact: true }"
+      class="flex flex-col items-center justify-center gap-1 text-xs text-[var(--text-muted)]"
+    >
+      <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8" />
+        <path d="m21 21-4.3-4.3" />
+      </svg>
+      <span>Buscar</span>
+    </a>
+
+    <a
+      routerLink="/biblioteca"
+      (click)="verificarAcceso($event)"
+      routerLinkActive="text-[var(--accent)]"
+      class="flex flex-col items-center justify-center gap-1 text-xs text-[var(--text-muted)]"
+    >
+      <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" />
+      </svg>
+      <span>Biblioteca</span>
+    </a>
+
+    <a
+      routerLink="/perfil"
+      (click)="verificarAcceso($event)"
+      routerLinkActive="text-[var(--accent)]"
+      class="flex flex-col items-center justify-center gap-1 text-xs text-[var(--text-muted)]"
+    >
+      <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="8" r="5" />
+        <path d="M20 21a8 8 0 0 0-16 0" />
+      </svg>
+      <span>Perfil</span>
+    </a>
+  </div>
+</nav>

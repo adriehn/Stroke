@@ -1,1 +1,88 @@
-/* You can add global styles to this file, and also import other style files */
+@import "tailwindcss";
+
+/* 1. Editorial (Default) */
+:root,
+[data-tema="editorial"] {
+  --bg-app: #faf8f5;
+  --bg-card: #ffffff;
+  --text-main: #1c1917;
+  --text-muted: #57534e;
+  --accent: #7f1d1d;
+  --border: #e7e5e4;
+  --pattern: none;
+}
+
+/* 2. Nocturno Mágico (guiño Harry Potter / constelaciones doradas) */
+[data-tema="magia"] {
+  --bg-app: #0b1120;
+  --bg-card: rgba(17, 24, 39, 0.86);
+  --text-main: #fef3c7;
+  --text-muted: #cbd5e1;
+  --accent: #d4af37;
+  --border: rgba(212, 175, 55, 0.25);
+  --pattern: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23d4af37' fill-opacity='0.14'%3E%3Ccircle cx='12' cy='14' r='1.2'/%3E%3Ccircle cx='46' cy='22' r='0.9'/%3E%3Ccircle cx='28' cy='48' r='1.1'/%3E%3Cpath d='M48 46l1 2.2 2.2 1-2.2 1-1 2.2-1-2.2-2.2-1 2.2-1z'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* 3. Romance (papel rosado + pétalos/rosas geométricas sutiles) */
+[data-tema="romance"] {
+  --bg-app: #fdf2f4;
+  --bg-card: rgba(255, 255, 255, 0.9);
+  --text-main: #3b1219;
+  --text-muted: #7f4f58;
+  --accent: #be123c;
+  --border: #fecdd3;
+  --pattern: url("data:image/svg+xml,%3Csvg width='56' height='56' viewBox='0 0 56 56' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23f43f5e' stroke-opacity='0.13' stroke-width='1'%3E%3Ccircle cx='28' cy='28' r='7'/%3E%3Cpath d='M28 17c3 4 3 8 0 11-3-3-3-7 0-11zm0 22c3-4 3-8 0-11-3 3-3 7 0 11zm-11-11c4-3 8-3 11 0-3 3-7 3-11 0zm22 0c-4-3-8-3-11 0 3 3 7 3 11 0z'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* 4. Gótico / Terror */
+[data-tema="terror"] {
+  --bg-app: #0d0b0e;
+  --bg-card: rgba(24, 20, 26, 0.92);
+  --text-main: #ece8ef;
+  --text-muted: #9ca3af;
+  --accent: #dc2626;
+  --border: #2e2433;
+  --pattern: radial-gradient(rgba(220, 38, 38, 0.14) 0.8px, transparent 0.8px);
+}
+
+/* 5. Suspenso / Noir */
+[data-tema="suspenso"] {
+  --bg-app: #0f172a;
+  --bg-card: rgba(30, 41, 59, 0.88);
+  --text-main: #f1f5f9;
+  --text-muted: #94a3b8;
+  --accent: #d97706;
+  --border: #334155;
+  --pattern: linear-gradient(to right, rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+             linear-gradient(to bottom, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+}
+
+/* 6. Pergamino Clásico */
+[data-tema="pergamino"] {
+  --bg-app: #f3e9d2;
+  --bg-card: rgba(252, 248, 238, 0.92);
+  --text-main: #2c1e16;
+  --text-muted: #6b5344;
+  --accent: #78350f;
+  --border: #dfd0b2;
+  --pattern: radial-gradient(rgba(120, 53, 15, 0.1) 0.75px, transparent 0.75px);
+}
+
+/* 7. Ensayo Ibérico (minimalismo hueso y oliva) */
+[data-tema="ensayo"] {
+  --bg-app: #f4f3ef;
+  --bg-card: #fcfbf9;
+  --text-main: #1f241d;
+  --text-muted: #5a6157;
+  --accent: #4d5d3b;
+  --border: #dcdad2;
+  --pattern: none;
+}
+
+body {
+  background-color: var(--bg-app);
+  background-image: var(--pattern);
+  background-size: 36px 36px;
+  color: var(--text-main);
+  transition: background-color 0.25s ease, color 0.25s ease;
+}

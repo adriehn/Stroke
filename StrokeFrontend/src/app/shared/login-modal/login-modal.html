@@ -1,0 +1,46 @@
+<div
+  class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="login-modal-titulo"
+  (click)="cerrar.emit()"
+>
+  <div
+    class="w-full max-w-sm rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] p-6 shadow-2xl"
+    (click)="$event.stopPropagation()"
+  >
+    <div class="flex items-start justify-between gap-4">
+      <div>
+        <h2 id="login-modal-titulo" class="font-serif text-xl font-semibold text-[var(--text-main)]">
+          Entrá a tu biblioteca
+        </h2>
+        <p class="mt-1 text-sm text-[var(--text-muted)]">
+          Iniciá sesión para guardar libros, puntuar tus lecturas y anotar por capítulo.
+        </p>
+      </div>
+      <button
+        type="button"
+        (click)="cerrar.emit()"
+        aria-label="Cerrar"
+        class="cursor-pointer rounded-lg p-1 text-[var(--text-muted)] hover:text-[var(--text-main)]"
+      >
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M18 6 6 18M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    @if (error()) {
+      <p class="mt-4 rounded-lg bg-red-500/10 px-3 py-2 text-xs text-red-500">{{ error() }}</p>
+    }
+
+    <button
+      type="button"
+      [disabled]="cargando()"
+      (click)="continuarConGoogle()"
+      class="mt-6 flex w-full cursor-pointer items-center justify-center gap-3 rounded-xl bg-[var(--accent)] px-4 py-3 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-50"
+    >
+      {{ cargando() ? 'Redirigiendo...' : 'Continuar con Google' }}
+    </button>
+  </div>
+</div>

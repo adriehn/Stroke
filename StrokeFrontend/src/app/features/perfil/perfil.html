@@ -1,0 +1,133 @@
+<section class="mx-auto max-w-4xl px-4 pt-8 pb-24 sm:px-6 md:pb-16">
+  <h1 class="font-serif text-3xl font-semibold text-[var(--text-main)]">Tu Perfil</h1>
+  <p class="mt-1 text-sm text-[var(--text-muted)]">
+    Personalizá tus géneros favoritos para las recomendaciones y elegí la atmósfera visual de la app.
+  </p>
+
+  @if (cargando()) {
+    <div class="mt-6 h-64 animate-pulse rounded-2xl border border-[var(--border)] bg-[var(--bg-card)]"></div>
+  } @else {
+    <div class="mt-6 space-y-8">
+      <!-- Datos personales -->
+      <div class="grid grid-cols-1 gap-4 rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] p-5 sm:grid-cols-2 sm:p-6">
+        <div>
+          <label for="perfil-nombre" class="block text-xs font-medium text-[var(--text-muted)]">Nombre</label>
+          <input
+            id="perfil-nombre"
+            type="text"
+            [value]="nombre()"
+            (input)="onNombre($event)"
+            class="mt-1 w-full rounded-xl border border-[var(--border)] bg-[var(--bg-app)] px-3 py-2 text-sm text-[var(--text-main)]"
+          />
+        </div>
+
+        <div>
+          <label for="perfil-nacimiento" class="block text-xs font-medium text-[var(--text-muted)]">
+            Fecha de nacimiento (opcional)
+          </label>
+          <input
+            id="perfil-nacimiento"
+            type="date"
+            [value]="fechaNacimiento()"
+            (input)="onFechaNacimiento($event)"
+            class="mt-1 w-full rounded-xl border border-[var(--border)] bg-[var(--bg-app)] px-3 py-2 text-sm text-[var(--text-main)]"
+          />
+        </div>
+      </div>
+
+      <!-- Géneros favoritos -->
+      <div class="rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] p-5 sm:p-6">
+        <h2 class="font-serif text-lg font-semibold text-[var(--text-main)]">Géneros favoritos</h2>
+        <p class="mt-1 text-xs text-[var(--text-muted)]">
+          Usamos estos géneros para sugerirte libros aleatorios en el inicio.
+        </p>
+
+        <div class="mt-4 flex flex-wrap gap-2">
+          @for (gen of generosPreset; track gen) {
+            <button
+              type="button"
+              (click)="toggleGenero(gen)"
+              class="cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-medium transition"
+              [class.border-[var(--accent)]]="categorias().includes(gen)"
+              [class.bg-[var(--accent)]]="categorias().includes(gen)"
+              [class.text-white]="categorias().includes(gen)"
+              [class.border-[var(--border)]]="!categorias().includes(gen)"
+              [class.text-[var(--text-main)]]="!categorias().includes(gen)"
+            >
+              {{ gen }}
+            </button>
+          }
+        </div>
+
+        <div class="mt-4 flex gap-2">
+          <input
+            type="text"
+            [value]="nuevoGenero()"
+            (input)="onNuevoGenero($event)"
+            (keydown.enter)="agregarGeneroCustom()"
+            placeholder="Agregar otro género (ej: Realismo mágico)..."
+            class="flex-1 rounded-xl border border-[var(--border)] bg-[var(--bg-app)] px-3 py-2 text-xs text-[var(--text-main)]"
+          />
+          <button
+            type="button"
+            (click)="agregarGeneroCustom()"
+            class="cursor-pointer rounded-xl border border-[var(--border)] px-3.5 py-2 text-xs font-medium text-[var(--text-main)] hover:border-[var(--accent)]"
+          >
+            Agregar
+          </button>
+        </div>
+      </div>
+
+      <!-- Selector de atmósfera / tema visual -->
+      <div class="rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] p-5 sm:p-6">
+        <h2 class="font-serif text-lg font-semibold text-[var(--text-main)]">Atmósfera visual</h2>
+        <p class="mt-1 text-xs text-[var(--text-muted)]">
+          Tocá cualquier estilo para previsualizarlo al instante en toda la aplicación.
+        </p>
+
+        <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          @for (t of temas; track t.id) {
+            <button
+              type="button"
+              (click)="seleccionarTema(t.id)"
+              class="flex cursor-pointer items-center gap-3 rounded-xl border p-3 text-left transition"
+              [class.border-[var(--accent)]]="temaSeleccionado() === t.id"
+              [class.ring-2]="temaSeleccionado() === t.id"
+              [class.ring-[var(--accent)]/30]="temaSeleccionado() === t.id"
+              [class.border-[var(--border)]]="temaSeleccionado() !== t.id"
+            >
+              <span
+                class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-black/10"
+                [style.background-color]="t.bgPreview"
+              >
+                <span class="h-4 w-4 rounded-full" [style.background-color]="t.accentPreview"></span>
+              </span>
+
+              <div class="min-w-0">
+                <div class="text-sm font-semibold text-[var(--text-main)]">{{ t.nombre }}</div>
+                <div class="truncate text-xs text-[var(--text-muted)]">{{ t.descripcion }}</div>
+              </div>
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between">
+        @if (mensaje()) {
+          <span class="text-xs font-medium text-[var(--accent)]">{{ mensaje() }}</span>
+        } @else {
+          <span></span>
+        }
+
+        <button
+          type="button"
+          [disabled]="guardando()"
+          (click)="guardarPerfil()"
+          class="cursor-pointer rounded-xl bg-[var(--accent)] px-6 py-2.5 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-50"
+        >
+          {{ guardando() ? 'Guardando...' : 'Guardar perfil' }}
+        </button>
+      </div>
+    </div>
+  }
+</section>

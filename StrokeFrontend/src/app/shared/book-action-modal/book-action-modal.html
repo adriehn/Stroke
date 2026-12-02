@@ -1,0 +1,190 @@
+<div class="fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-sm sm:items-center sm:p-4"
+  role="dialog" aria-modal="true" aria-labelledby="modal-libro-titulo" (click)="cerrar.emit()">
+  <div
+    class="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-t-2xl border border-[var(--border)] bg-[var(--bg-card)] p-5 shadow-2xl sm:rounded-2xl sm:p-6"
+    (click)="$event.stopPropagation()">
+    <div class="flex items-start gap-4">
+      <div class="h-24 w-16 shrink-0 overflow-hidden rounded-lg shadow">
+        <app-book-cover [titulo]="libro().titulo" [autores]="libro().autores" [urlPortada]="libro().url_portada"
+          [compacto]="true" />
+      </div>
+
+      <div class="min-w-0 flex-1">
+        <h2 id="modal-libro-titulo" class="font-serif text-lg font-semibold leading-snug text-[var(--text-main)]">
+          {{ libro().titulo }}
+        </h2>
+        <p class="mt-1 text-sm text-[var(--text-muted)]">{{ libro().autores.join(', ') }}</p>
+        @if (libro().cantidad_paginas) {
+        <p class="mt-1 text-xs text-[var(--text-muted)]">{{ libro().cantidad_paginas }} páginas</p>
+        }
+      </div>
+
+      <button type="button" (click)="cerrar.emit()" aria-label="Cerrar"
+        class="cursor-pointer rounded-lg p-1 text-[var(--text-muted)] hover:text-[var(--text-main)]">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M18 6 6 18M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Sinopsis -->
+    @if (cargandoSinopsis()) {
+    <div class="mt-4 space-y-2 rounded-xl border border-[var(--border)] bg-[var(--bg-app)]/60 p-3.5">
+      <div class="h-3 w-full animate-pulse rounded bg-[var(--border)]"></div>
+      <div class="h-3 w-11/12 animate-pulse rounded bg-[var(--border)]"></div>
+      <div class="h-3 w-3/4 animate-pulse rounded bg-[var(--border)]"></div>
+    </div>
+    } @else if (sinopsisLimpia(); as sinopsis) {
+    <div class="mt-4 rounded-xl border border-[var(--border)] bg-[var(--bg-app)]/60 p-3.5">
+      @if (sinopsisEnIngles()) {
+      <span
+        class="mb-1.5 inline-block rounded bg-[var(--border)] px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+        Sinopsis original (EN)
+      </span>
+      }
+
+      <p class="text-xs leading-relaxed text-[var(--text-muted)] sm:text-sm"
+        [class.line-clamp-4]="!sinopsisExpandida()">
+        {{ sinopsis }}
+      </p>
+
+      @if (esSinopsisLarga()) {
+      <button type="button" (click)="sinopsisExpandida.set(!sinopsisExpandida())"
+        class="mt-1.5 cursor-pointer text-xs font-medium text-[var(--accent)] hover:underline">
+        {{ sinopsisExpandida() ? 'Ver menos' : 'Leer sinopsis completa' }}
+      </button>
+      }
+    </div>
+    } @else {
+    <p class="mt-4 text-xs italic text-[var(--text-muted)]">
+      Este libro no tiene sinopsis disponible.
+    </p>
+    }
+
+    <!-- Selector de acción -->
+    <div class="mt-5 grid grid-cols-1 gap-2 sm:grid-cols-3">
+      <button type="button" [disabled]="guardando()" (click)="elegirEstado('leido')"
+        class="cursor-pointer rounded-xl border px-3 py-2.5 text-sm font-medium transition"
+        [class.border-[var(--accent)]]="estadoSeleccionado() === 'leido'"
+        [class.bg-[var(--accent)]]="estadoSeleccionado() === 'leido'"
+        [class.text-white]="estadoSeleccionado() === 'leido'"
+        [class.border-[var(--border)]]="estadoSeleccionado() !== 'leido'"
+        [class.text-[var(--text-main)]]="estadoSeleccionado() !== 'leido'">
+        Ya lo leí
+      </button>
+
+      <button type="button" [disabled]="guardando()" (click)="elegirEstado('leyendo')"
+        class="cursor-pointer rounded-xl border px-3 py-2.5 text-sm font-medium transition"
+        [class.border-[var(--accent)]]="estadoSeleccionado() === 'leyendo'"
+        [class.bg-[var(--accent)]]="estadoSeleccionado() === 'leyendo'"
+        [class.text-white]="estadoSeleccionado() === 'leyendo'"
+        [class.border-[var(--border)]]="estadoSeleccionado() !== 'leyendo'"
+        [class.text-[var(--text-main)]]="estadoSeleccionado() !== 'leyendo'">
+        Estoy por empezarlo
+      </button>
+
+      <button type="button" [disabled]="guardando()" (click)="elegirEstado('quiero_leer')"
+        class="cursor-pointer rounded-xl border border-[var(--border)] px-3 py-2.5 text-sm font-medium text-[var(--text-main)] transition hover:border-[var(--accent)]">
+        Quiero leer
+      </button>
+    </div>
+
+    @if (error()) {
+    <p class="mt-4 rounded-lg bg-red-500/10 px-3 py-2 text-xs text-red-500">{{ error() }}</p>
+    }
+
+    @if (estadoSeleccionado() === 'leyendo') {
+    <div class="mt-5 space-y-4 border-t border-[var(--border)] pt-5">
+      <div>
+        <label for="fecha-inicio-leyendo" class="block text-xs font-medium text-[var(--text-muted)]">
+          Fecha de inicio (opcional)
+        </label>
+        <input id="fecha-inicio-leyendo" type="date" [value]="fechaInicio()" (input)="onFechaInicio($event)"
+          class="mt-1 w-full rounded-xl border border-[var(--border)] bg-[var(--bg-app)] px-3 py-2 text-sm text-[var(--text-main)]" />
+      </div>
+
+      <button type="button" [disabled]="guardando()" (click)="guardar()"
+        class="w-full cursor-pointer rounded-xl bg-[var(--accent)] px-4 py-2.5 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-50">
+        {{ guardando() ? 'Guardando...' : 'Guardar en Leyendo' }}
+      </button>
+    </div>
+    }
+
+    @if (estadoSeleccionado() === 'leido') {
+    <div class="mt-5 border-t border-[var(--border)] pt-5">
+      <div class="mb-4 flex items-center justify-between text-xs text-[var(--text-muted)] md:hidden">
+        <span>Paso {{ pasoMobile() }} de 3</span>
+        <div class="flex gap-1.5">
+          <span class="h-1.5 w-8 rounded-full" [class.bg-[var(--accent)]]="pasoMobile() >= 1"
+            [class.bg-[var(--border)]]="pasoMobile() < 1"></span>
+          <span class="h-1.5 w-8 rounded-full" [class.bg-[var(--accent)]]="pasoMobile() >= 2"
+            [class.bg-[var(--border)]]="pasoMobile() < 2"></span>
+          <span class="h-1.5 w-8 rounded-full" [class.bg-[var(--accent)]]="pasoMobile() >= 3"
+            [class.bg-[var(--border)]]="pasoMobile() < 3"></span>
+        </div>
+      </div>
+
+      <div class="space-y-5">
+        <div [class.hidden]="pasoMobile() !== 1" class="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid">
+          <div>
+            <label for="fecha-inicio-leido" class="block text-xs font-medium text-[var(--text-muted)]">
+              Fecha de inicio (opcional)
+            </label>
+            <input id="fecha-inicio-leido" type="date" [value]="fechaInicio()" (input)="onFechaInicio($event)"
+              class="mt-1 w-full rounded-xl border border-[var(--border)] bg-[var(--bg-app)] px-3 py-2 text-sm text-[var(--text-main)]" />
+          </div>
+
+          <div>
+            <label for="fecha-fin-leido" class="block text-xs font-medium text-[var(--text-muted)]">
+              Fecha de finalización (opcional)
+            </label>
+            <input id="fecha-fin-leido" type="date" [value]="fechaFin()" (input)="onFechaFin($event)"
+              class="mt-1 w-full rounded-xl border border-[var(--border)] bg-[var(--bg-app)] px-3 py-2 text-sm text-[var(--text-main)]" />
+          </div>
+        </div>
+
+        <div [class.hidden]="pasoMobile() !== 2" class="md:block">
+          <span class="mb-1.5 block text-xs font-medium text-[var(--text-muted)]">Puntaje (opcional)</span>
+          <app-star-rating-slider [(puntaje)]="puntaje" />
+        </div>
+
+        <div [class.hidden]="pasoMobile() !== 3" class="md:block">
+          <label for="resena-leido" class="block text-xs font-medium text-[var(--text-muted)]">
+            Tu reseña (opcional)
+          </label>
+          <textarea id="resena-leido" rows="4" [value]="resena()" (input)="onResena($event)"
+            placeholder="Qué te dejó este libro..."
+            class="mt-1 w-full rounded-xl border border-[var(--border)] bg-[var(--bg-app)] px-3 py-2 text-sm text-[var(--text-main)] placeholder:text-[var(--text-muted)]/60"></textarea>
+        </div>
+      </div>
+
+      <div class="mt-5 flex items-center justify-between gap-2 md:hidden">
+        @if (pasoMobile() > 1) {
+        <button type="button" (click)="pasoAnterior()"
+          class="cursor-pointer rounded-xl border border-[var(--border)] px-4 py-2.5 text-sm text-[var(--text-main)]">
+          Atrás
+        </button>
+        } @else {
+        <span></span>
+        }
+
+        @if (pasoMobile() < 3) { <button type="button" (click)="siguientePaso()"
+          class="cursor-pointer rounded-xl bg-[var(--accent)] px-5 py-2.5 text-sm font-medium text-white">
+          Siguiente
+          </button>
+          } @else {
+          <button type="button" [disabled]="guardando()" (click)="guardar()"
+            class="cursor-pointer rounded-xl bg-[var(--accent)] px-5 py-2.5 text-sm font-medium text-white disabled:opacity-50">
+            {{ guardando() ? 'Guardando...' : 'Guardar libro' }}
+          </button>
+          }
+      </div>
+
+      <button type="button" [disabled]="guardando()" (click)="guardar()"
+        class="mt-5 hidden w-full cursor-pointer rounded-xl bg-[var(--accent)] px-4 py-2.5 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-50 md:block">
+        {{ guardando() ? 'Guardando...' : 'Guardar en Leídos' }}
+      </button>
+    </div>
+    }
+  </div>
+</div>

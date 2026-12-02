@@ -1,7 +1,17 @@
 import { Router } from 'express';
-import { requireAuth } from '../middlewares/auth.middleware.js';
-import { buscarLibros } from '../controllers/libros.controller.js';
+import { optionalAuth } from '../middlewares/auth.middleware.js';
+import {
+  buscarLibros,
+  obtenerPortada,
+  obtenerSinopsis,
+  sugerirLibros
+} from '../controllers/libros.controller.js';
 
 const router = Router();
-router.get('/buscar', requireAuth, buscarLibros);
+
+router.get('/buscar', optionalAuth, buscarLibros);
+router.get('/sugerencias', optionalAuth, sugerirLibros);
+router.get('/portada', obtenerPortada);
+router.get('/sinopsis', obtenerSinopsis);
+
 export default router;

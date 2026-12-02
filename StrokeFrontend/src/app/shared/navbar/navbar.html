@@ -1,0 +1,66 @@
+<header class="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--bg-card)]/90 backdrop-blur-md">
+  <div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+    <a
+      routerLink="/"
+      class="flex items-center gap-2.5 font-serif text-2xl font-semibold tracking-tight text-[var(--text-main)]"
+    >
+      <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--accent)] text-sm font-bold text-white">
+        S
+      </span>
+      Stroke
+    </a>
+
+    <nav class="hidden items-center gap-6 md:flex" aria-label="Navegación principal">
+      <a
+        routerLink="/"
+        routerLinkActive="text-[var(--accent)] font-semibold"
+        [routerLinkActiveOptions]="{ exact: true }"
+        class="text-sm text-[var(--text-muted)] transition-colors hover:text-[var(--text-main)]"
+      >
+        Explorar
+      </a>
+      @if (auth.autenticado()) {
+        <a
+          routerLink="/biblioteca"
+          routerLinkActive="text-[var(--accent)] font-semibold"
+          class="text-sm text-[var(--text-muted)] transition-colors hover:text-[var(--text-main)]"
+        >
+          Mi Biblioteca
+        </a>
+        <a
+          routerLink="/perfil"
+          routerLinkActive="text-[var(--accent)] font-semibold"
+          class="text-sm text-[var(--text-muted)] transition-colors hover:text-[var(--text-main)]"
+        >
+          Perfil
+        </a>
+      }
+    </nav>
+
+    <div class="flex items-center gap-2">
+      @if (auth.autenticado()) {
+        <a
+          routerLink="/perfil"
+          class="hidden items-center gap-2 rounded-full border border-[var(--border)] px-3 py-1.5 text-sm text-[var(--text-main)] transition hover:border-[var(--accent)] sm:inline-flex"
+        >
+          <span class="max-w-[140px] truncate">{{ auth.user()?.name }}</span>
+        </a>
+        <button
+          type="button"
+          (click)="salir()"
+          class="cursor-pointer rounded-lg border border-[var(--border)] px-3 py-1.5 text-sm text-[var(--text-muted)] transition hover:border-[var(--accent)] hover:text-[var(--text-main)]"
+        >
+          Salir
+        </button>
+      } @else {
+        <button
+          type="button"
+          (click)="abrirLogin.emit()"
+          class="cursor-pointer rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-medium text-white transition hover:opacity-90"
+        >
+          Iniciar sesión
+        </button>
+      }
+    </div>
+  </div>
+</header>

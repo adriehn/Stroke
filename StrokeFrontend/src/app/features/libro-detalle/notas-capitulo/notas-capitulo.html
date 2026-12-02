@@ -1,0 +1,155 @@
+<div class="space-y-4">
+  <!-- Barra de pestañas por capítulo -->
+  <div class="flex items-center gap-2 overflow-x-auto pb-2">
+    @for (nota of notas(); track nota.id) {
+      <button
+        type="button"
+        (click)="notaActivaId.set(nota.id); mostrandoFormNuevo.set(false)"
+        class="shrink-0 cursor-pointer rounded-xl border px-3.5 py-2 text-xs font-medium transition"
+        [class.border-[var(--accent)]]="notaActivaId() === nota.id && !mostrandoFormNuevo()"
+        [class.bg-[var(--accent)]]="notaActivaId() === nota.id && !mostrandoFormNuevo()"
+        [class.text-white]="notaActivaId() === nota.id && !mostrandoFormNuevo()"
+        [class.border-[var(--border)]]="notaActivaId() !== nota.id || mostrandoFormNuevo()"
+        [class.bg-[var(--bg-card)]]="notaActivaId() !== nota.id || mostrandoFormNuevo()"
+        [class.text-[var(--text-main)]]="notaActivaId() !== nota.id || mostrandoFormNuevo()"
+      >
+        {{ etiquetaTab(nota) }}
+      </button>
+    }
+
+    <button
+      type="button"
+      (click)="abrirFormNuevo()"
+      class="shrink-0 cursor-pointer rounded-xl border border-dashed border-[var(--accent)] px-3.5 py-2 text-xs font-medium text-[var(--accent)] transition hover:bg-[var(--accent)]/10"
+    >
+      + Agregar nota de capítulo
+    </button>
+  </div>
+
+  <!-- Formulario rápido para crear una pestaña de capítulo -->
+  @if (mostrandoFormNuevo()) {
+    <div class="rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] p-5">
+      <h3 class="font-serif text-base font-semibold text-[var(--text-main)]">Nuevo capítulo</h3>
+      <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div>
+          <label for="nuevo-cap-num" class="block text-xs text-[var(--text-muted)]">N° Capítulo</label>
+          <input
+            id="nuevo-cap-num"
+            type="number"
+            min="0"
+            [value]="nuevoNumero() ?? ''"
+            (input)="onNuevoNumero($event)"
+            class="mt-1 w-full rounded-xl border border-[var(--border)] bg-[var(--bg-app)] px-3 py-2 text-sm text-[var(--text-main)]"
+          />
+        </div>
+        <div class="sm:col-span-2">
+          <label for="nuevo-cap-titulo" class="block text-xs text-[var(--text-muted)]">
+            Nombre del capítulo (opcional)
+          </label>
+          <input
+            id="nuevo-cap-titulo"
+            type="text"
+            [value]="nuevoTitulo()"
+            (input)="onNuevoTitulo($event)"
+            placeholder="Ej: El niño que vivió"
+            class="mt-1 w-full rounded-xl border border-[var(--border)] bg-[var(--bg-app)] px-3 py-2 text-sm text-[var(--text-main)]"
+          />
+        </div>
+      </div>
+
+      <div class="mt-4 flex justify-end gap-2">
+        <button
+          type="button"
+          (click)="mostrandoFormNuevo.set(false)"
+          class="cursor-pointer rounded-xl border border-[var(--border)] px-3.5 py-2 text-xs text-[var(--text-muted)]"
+        >
+          Cancelar
+        </button>
+        <button
+          type="button"
+          [disabled]="creando()"
+          (click)="crearCapitulo()"
+          class="cursor-pointer rounded-xl bg-[var(--accent)] px-4 py-2 text-xs font-medium text-white disabled:opacity-50"
+        >
+          {{ creando() ? 'Creando...' : 'Crear pestaña' }}
+        </button>
+      </div>
+    </div>
+  }
+
+  <!-- Editor en vivo del capítulo seleccionado -->
+  @if (!cargando() && notas().length === 0 && !mostrandoFormNuevo()) {
+    <div class="rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] p-8 text-center">
+      <p class="text-sm text-[var(--text-muted)]">
+        Todavía no cargaste anotaciones en este libro. Creá tu primer capítulo para empezar a escribir.
+      </p>
+      <button
+        type="button"
+        (click)="abrirFormNuevo()"
+        class="mt-4 cursor-pointer rounded-xl bg-[var(--accent)] px-4 py-2 text-xs font-medium text-white"
+      >
+        + Agregar nota de capítulo
+      </button>
+    </div>
+  } @else if (notaActiva(); as nota) {
+    <div class="space-y-4 rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] p-5 sm:p-6">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <input
+          type="text"
+          [value]="nota.titulo_capitulo ?? ''"
+          (input)="actualizarCampo('titulo_capitulo', $event)"
+          (blur)="guardarAlSalir()"
+          placeholder="Título del capítulo (opcional)..."
+          aria-label="Título del capítulo"
+          class="min-w-0 flex-1 border-b border-transparent bg-transparent font-serif text-lg font-semibold text-[var(--text-main)] outline-none focus:border-[var(--accent)]"
+        />
+
+        <div class="flex items-center gap-3 text-xs">
+          @if (estadoGuardado() === 'guardando') {
+            <span class="text-[var(--text-muted)]">Guardando...</span>
+          } @else if (estadoGuardado() === 'guardado') {
+            <span class="text-emerald-600 dark:text-emerald-400">Guardado ✓</span>
+          } @else if (estadoGuardado() === 'error') {
+            <span class="text-red-500">Error al guardar</span>
+          }
+
+          <button
+            type="button"
+            (click)="eliminarCapitulo(nota.id)"
+            class="cursor-pointer text-[var(--text-muted)] hover:text-red-500"
+          >
+            Borrar capítulo
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <label for="nota-contenido" class="sr-only">Anotaciones del capítulo</label>
+        <textarea
+          id="nota-contenido"
+          rows="8"
+          [value]="nota.contenido.trim()"
+          (input)="actualizarCampo('contenido', $event)"
+          (blur)="guardarAlSalir()"
+          placeholder="Escribí tus ideas, teorías o apuntes de este capítulo. Se guarda automáticamente..."
+          class="w-full rounded-xl border border-[var(--border)] bg-[var(--bg-app)] p-3.5 text-sm leading-relaxed text-[var(--text-main)] outline-none placeholder:text-[var(--text-muted)]/60 focus:border-[var(--accent)]"
+        ></textarea>
+      </div>
+
+      <div>
+        <label for="nota-cita" class="block text-xs font-medium text-[var(--text-muted)]">
+          Cita destacada del capítulo (opcional)
+        </label>
+        <input
+          id="nota-cita"
+          type="text"
+          [value]="nota.cita_textual ?? ''"
+          (input)="actualizarCampo('cita_textual', $event)"
+          (blur)="guardarAlSalir()"
+          placeholder="«Alguna frase que quieras recordar...»"
+          class="mt-1 w-full rounded-xl border border-[var(--border)] bg-[var(--bg-app)] px-3 py-2 font-serif text-sm italic text-[var(--text-main)] outline-none focus:border-[var(--accent)]"
+        />
+      </div>
+    </div>
+  }
+</div>

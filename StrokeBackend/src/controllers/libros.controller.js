@@ -1,6 +1,8 @@
 import { pool } from '../config/db.js';
 import {
   buscarEnGoogleBooks,
+  buscarPortadaAlternativa,
+  buscarSinopsisEspanol,
   obtenerSugerenciasGoogleBooks
 } from '../services/googleBooks.service.js';
 import { enriquecerConBiblioteca } from '../services/biblioteca.service.js';
@@ -35,4 +37,24 @@ export async function sugerirLibros(req, res) {
     generos_usados: generosFavoritos,
     libros: enriquecidas
   });
+}
+
+export async function obtenerPortada(req, res) {
+  const titulo = req.query.titulo?.trim();
+  if (!titulo) {
+    return res.status(400).json({ error: 'Falta el título' });
+  }
+  const autor = req.query.autor?.trim() ?? '';
+  const url_portada = await buscarPortadaAlternativa(titulo, autor);
+  res.json({ url_portada });
+}
+
+export async function obtenerSinopsis(req, res) {
+  const titulo = req.query.titulo?.trim();
+  if (!titulo) {
+    return res.status(400).json({ error: 'Falta el título' });
+  }
+  const autor = req.query.autor?.trim() ?? '';
+  const sinopsis = await buscarSinopsisEspanol(titulo, autor);
+  res.json({ sinopsis });
 }
